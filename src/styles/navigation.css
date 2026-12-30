@@ -303,26 +303,98 @@ display: none;
 }
 
 .notebook-nav__brand {
-    align-items: center;
-    display: inline-flex;
+    color: #2e2e2e;
+    font-size: 1.5rem;
     font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.notebook-nav__controls {
+    align-items: center;
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
     gap: 0.5rem;
+    justify-content: flex-end;
+    min-width: 0;
 }
 
 .notebook-nav__toggle,
 .notebook-nav__item {
     align-items: center;
-    background: transparent;
-    border: 1px solid #bdb5d5;
-    border-radius: 0.4rem;
-    color: #2e2e2e;
+    background: #f3fdfe;
+    border: 1px solid #c8d3df;
+    border-radius: 50%;
+    box-shadow: 0 0.15rem 0.45rem rgb(20 45 70 / 10%);
+    color: #31465c;
     cursor: pointer;
     display: inline-flex;
+    flex: 0 0 2.85rem;
     font: inherit;
-    gap: 0.5rem;
+    gap: 0.35rem;
+    height: 2.85rem;
     justify-content: center;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0;
+    position: relative;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    width: 2.85rem;
+}
+
+.notebook-nav__toggle:hover,
+.notebook-nav__item:hover {
+    background: #e2f5f8;
+    border-color: #9dcbd3;
+    box-shadow: 0 0.25rem 0.65rem rgb(20 45 70 / 16%);
+    transform: translateY(-1px);
+}
+
+.notebook-nav__toggle:active,
+.notebook-nav__item:active {
+    background: #d3edf1;
+    box-shadow: 0 0.1rem 0.25rem rgb(20 45 70 / 12%);
+    transform: translateY(0) scale(0.96);
+}
+
+.notebook-nav__toggle .icon,
+.notebook-nav__item .icon {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 0 1.25rem;
+    height: 1.25rem;
+    justify-content: center;
+    line-height: 1;
+    margin: 0 !important;
+    width: 1.25rem;
+}
+
+.notebook-nav__tooltip {
+    background: #ffffff;
+    border: 1px solid #d5d0df;
+    border-radius: 0.4rem;
+    box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 15%);
+    color: #2e2e2e;
+    font-size: 0.875rem;
+    font-weight: 600;
+    left: auto;
+    opacity: 0;
+    padding: 0.35rem 0.6rem;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    transform: translateY(-0.2rem);
+    transition: opacity 120ms ease, transform 120ms ease;
+    white-space: nowrap;
+    z-index: 20;
+}
+
+.notebook-nav__toggle:hover .notebook-nav__tooltip,
+.notebook-nav__toggle:focus-visible .notebook-nav__tooltip,
+.notebook-nav__item:hover .notebook-nav__tooltip,
+.notebook-nav__item:focus-visible .notebook-nav__tooltip {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .notebook-nav__toggle:focus-visible,
@@ -334,9 +406,11 @@ display: none;
 .notebook-nav__menu {
     align-items: center;
     display: flex;
-    flex: 1 1 100%;
+    flex: 0 1 auto;
     flex-wrap: wrap;
     gap: 0.5rem;
+    justify-content: flex-end;
+    min-width: 0;
 }
 
 .notebook-nav__menu[hidden] {
@@ -353,12 +427,35 @@ display: none;
     margin: 0;
 }
 
-@media (min-width: 48rem) {
-    .notebook-nav__menu {
-        flex: 1 1 auto;
-        justify-content: flex-end;
+@media (hover: none), (pointer: coarse) {
+    .notebook-nav__tooltip {
+        opacity: 0;
+        right: 50%;
+        transform: translate(50%, -0.2rem);
     }
 
+    .notebook-nav__toggle:focus .notebook-nav__tooltip,
+    .notebook-nav__item:focus .notebook-nav__tooltip {
+        opacity: 1;
+        transform: translate(50%, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notebook-nav__toggle,
+    .notebook-nav__item,
+    .notebook-nav__tooltip {
+        transition: none;
+    }
+}
+
+@media (orientation: portrait) {
+    .notebook-nav__tooltip {
+        display: none;
+    }
+}
+
+@media (min-width: 48rem) {
     .notebook-nav__notifications {
         flex: 0 1 100%;
         text-align: right;
