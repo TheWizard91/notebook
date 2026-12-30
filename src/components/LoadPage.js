@@ -10,11 +10,11 @@ import db from "../firebase/firestore"
 import {useAuth, logout, signOut} from "../contexts/AuthContext"
 
 // import for this component
-import Note from "./Note"
-import Dashboard from "./Dashboard"
-import LogIn from "./LogIn"
-import UpdateProfile from "./UpdateProfile"
-import NotificationsPage from "./NotificationsPage"
+import Note from "./notes/Note"
+import Dashboard from "./profile/Dashboard"
+import LogIn from "./auth/LogIn"
+import UpdateProfile from "./profile/UpdateProfile"
+import NotificationsPage from "./notifications/NotificationsPage"
 
 function LoadPage ({page, firstname, lastname, profile_image, id_of_current_user}) {
     const [error, setError] = useState("");

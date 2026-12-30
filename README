@@ -10,6 +10,10 @@ npm run dev
 
 The app expects Firebase configuration in the following environment variables: `REACT_APP_FIREBASE_API_KEY`, `REACT_APP_FIREBASE_AUTH_DOMAIN`, `REACT_APP_FIREBASE_PROJECT_ID`, `REACT_APP_FIREBASE_STORAGE_BUCKET`, `REACT_APP_FIREBASE_MESSAGING_SENDER_ID`, `REACT_APP_FIREBASE_APP_ID`, and `REACT_APP_FIREBASE_MEASUMENT_ID`. Set these in a local `.env` file at the project root before running the app; do not commit real credentials.
 
+## Source and tests
+
+Application UI is organized by feature under `src/components`: `auth` contains login, signup, password reset and route guards; `profile` contains dashboard and profile editing; `images` contains image screens and upload UI; `notifications` contains notification screens; `notes` contains the notebook and post UI; and `shared` contains navigation and footer components. App-level routing and page orchestration remain in `src/components`, while shared state stays in `src/contexts`, Firebase setup in `src/firebase`, and styles in `src/styles`. Jest tests are grouped in `src/__tests__`; run `npm test` for watch mode or `npm test -- --watchAll=false` for a single non-interactive run. Keep these tests in the GitHub source repository so changes can be tested reproducibly. GitHub Pages serves the production build, not the source tree, so test files are not included in the deployed site.
+
 ## Security follow-up
 
 Passwords are handled by Firebase Authentication only; profile records must not contain them. Before using real accounts, review existing Firestore and Realtime Database records and application/deployment logs for previously exposed passwords, remove exposed copies where appropriate, and require affected users to reset their passwords. Review Firebase security rules separately before deploying; this client-side change does not replace server-side access controls.

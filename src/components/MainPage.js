@@ -11,9 +11,9 @@ import db from "../firebase/firestore"
 import {useAuth, logout, signOut} from "../contexts/AuthContext"
 
 // Friendly components imports.
-import Footer from "./Footer"
+import Footer from "./shared/Footer"
 import LoadPage from "./LoadPage"
-import Navigation from "./Navigation"
+import Navigation from "./shared/Navigation"
 
 // Css imports.
 import "../styles/mainPage.css"
