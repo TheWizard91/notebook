@@ -9,6 +9,7 @@ function Dashboard() {
   const [firstname,setFirstname] = useState()
   const [lastname,setLastname] = useState()
   const [profileImage,setProfileImage] = useState()
+  const [profileImageUnavailable, setProfileImageUnavailable] = useState(false)
   const [email,setEmail] = useState()
   const {currentUser} = useAuth()
   const currentUserUID = currentUser?.uid
@@ -40,6 +41,7 @@ function Dashboard() {
         setFirstname(firstname)
         setLastname(lastname)
         setProfileImage(profileImage)
+        setProfileImageUnavailable(false)
         setEmail(email)
       } else {
         console.log("No data available")
@@ -66,12 +68,19 @@ function Dashboard() {
   return (
     <main id="dashboard" className="dashboard-page">
         <Card color="blue" className="dashboard-card" style={{width:"min(100%, 28rem)"}}>
-          <Image 
-            className = "ui circular big centered image"
-            size = "big"
-            src = {profileImage}
-            alt = "Profile"
-            wrapped ui = {false}/>
+          {profileImage && !profileImageUnavailable ? (
+            <Image
+              className="dashboard-profile-image"
+              size="big"
+              src={profileImage}
+              alt={`${firstname || "User"}'s profile image`}
+              onError={() => setProfileImageUnavailable(true)}
+            />
+          ) : (
+            <div className="dashboard-profile-image-placeholder" role="img" aria-label="Profile image placeholder">
+              {(firstname || email || "U").charAt(0).toUpperCase()}
+            </div>
+          )}
           <Card.Content>
             <Grid.Column>
               <Grid.Row style = {{display:"block"}}><strong>Firstname: </strong> {firstname}</Grid.Row>

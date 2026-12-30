@@ -42,6 +42,35 @@ describe("Dashboard", () => {
     expect(screen.getByText("ada@example.com")).toBeTruthy()
   })
 
+  it("displays the saved profile image", async () => {
+    useAuth.mockReturnValue({currentUser: {uid: "user-1"}})
+    realtimeDB.ref.mockReturnValue({
+      get: () => Promise.resolve({
+        exists: () => true,
+        val: () => ({firstName: "Ada", profileImage: "https://storage.example/profile.png"}),
+      }),
+    })
+
+    render(<MemoryRouter><Dashboard /></MemoryRouter>)
+
+    const image = await screen.findByRole("img", {name: "Ada's profile image"})
+    expect(image.getAttribute("src")).toBe("https://storage.example/profile.png")
+  })
+
+  it("shows a placeholder when no profile image is saved", async () => {
+    useAuth.mockReturnValue({currentUser: {uid: "user-1"}})
+    realtimeDB.ref.mockReturnValue({
+      get: () => Promise.resolve({
+        exists: () => true,
+        val: () => ({firstName: "Ada"}),
+      }),
+    })
+
+    render(<MemoryRouter><Dashboard /></MemoryRouter>)
+
+    expect((await screen.findByRole("img", {name: "Profile image placeholder"})).textContent).toBe("A")
+  })
+
   it("never displays a password found in legacy profile data", async () => {
     useAuth.mockReturnValue({currentUser: {uid: "user-1"}})
     realtimeDB.ref.mockReturnValue({
