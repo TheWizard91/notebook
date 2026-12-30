@@ -293,7 +293,8 @@ display: none;
 
 .notebook-nav {
     align-items: center;
-    background: #ffffff;
+    background: #fffdf8;
+    border-bottom: 1px solid #e2e4d9;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
@@ -303,8 +304,9 @@ display: none;
 }
 
 .notebook-nav__brand {
-    color: #2e2e2e;
+    color: #29372d;
     font-size: 1.5rem;
+    font-family: Georgia, "Times New Roman", serif;
     font-weight: 700;
     line-height: 1.2;
     margin: 0;
@@ -323,11 +325,11 @@ display: none;
 .notebook-nav__toggle,
 .notebook-nav__item {
     align-items: center;
-    background: #f3fdfe;
-    border: 1px solid #c8d3df;
+    background: #f7f4eb;
+    border: 1px solid #e2e4d9;
     border-radius: 50%;
-    box-shadow: 0 0.15rem 0.45rem rgb(20 45 70 / 10%);
-    color: #31465c;
+    box-shadow: 0 0.15rem 0.45rem rgb(46 59 45 / 8%);
+    color: #3b5f43;
     cursor: pointer;
     display: inline-flex;
     flex: 0 0 2.85rem;
@@ -343,37 +345,34 @@ display: none;
 
 .notebook-nav__toggle:hover,
 .notebook-nav__item:hover {
-    background: #e2f5f8;
-    border-color: #9dcbd3;
-    box-shadow: 0 0.25rem 0.65rem rgb(20 45 70 / 16%);
+    background: #e8eee5;
+    border-color: #b7c9b4;
+    box-shadow: 0 0.25rem 0.65rem rgb(46 59 45 / 14%);
     transform: translateY(-1px);
 }
 
 .notebook-nav__toggle:active,
 .notebook-nav__item:active {
-    background: #d3edf1;
-    box-shadow: 0 0.1rem 0.25rem rgb(20 45 70 / 12%);
+    background: #dce8d9;
+    box-shadow: 0 0.1rem 0.25rem rgb(46 59 45 / 10%);
     transform: translateY(0) scale(0.96);
 }
 
-.notebook-nav__toggle .icon,
-.notebook-nav__item .icon {
+.notebook-nav__toggle .lucide,
+.notebook-nav__item .lucide {
     align-items: center;
-    display: inline-flex;
+    display: block;
     flex: 0 0 1.25rem;
     height: 1.25rem;
-    justify-content: center;
-    line-height: 1;
-    margin: 0 !important;
     width: 1.25rem;
 }
 
 .notebook-nav__tooltip {
-    background: #ffffff;
-    border: 1px solid #d5d0df;
+    background: #fffdf8;
+    border: 1px solid #e2e4d9;
     border-radius: 0.4rem;
     box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 15%);
-    color: #2e2e2e;
+    color: #29372d;
     font-size: 0.875rem;
     font-weight: 600;
     left: auto;

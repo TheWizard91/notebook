@@ -1,6 +1,6 @@
 import React, {useState} from "react"
 import {useNavigate} from "react-router-dom"
-import {Icon} from "semantic-ui-react"
+import {Bell, Images, LogOut, Menu, Settings, X} from "lucide-react"
 import ShowNotificationsInMainPage from "../notifications/ShowNotificationsInMainPage"
 import "../../styles/navigation.css"
 import {useAuth} from "../../contexts/AuthContext"
@@ -40,7 +40,7 @@ function Navigation() {
           aria-controls="primary-navigation"
           onClick={() => setIsOpen((open) => !open)}
         >
-          <Icon name={isOpen ? "close" : "bars"} aria-hidden="true" />
+          {isOpen ? <X aria-hidden="true" focusable="false" /> : <Menu aria-hidden="true" focusable="false" />}
           <span className="notebook-nav__tooltip" aria-hidden="true">
             {isOpen ? "Close menu" : "Open menu"}
           </span>
@@ -57,7 +57,7 @@ function Navigation() {
             aria-label="Images"
             onClick={() => navigateFromMenu("/images")}
           >
-            <Icon name="images" aria-hidden="true" />
+            <Images aria-hidden="true" focusable="false" />
             <span className="notebook-nav__tooltip" aria-hidden="true">Images</span>
           </button>
           <button
@@ -66,7 +66,7 @@ function Navigation() {
             aria-label="Settings"
             onClick={() => navigateFromMenu("/update-profile")}
           >
-            <Icon name="settings" aria-hidden="true" />
+            <Settings aria-hidden="true" focusable="false" />
             <span className="notebook-nav__tooltip" aria-hidden="true">Settings</span>
           </button>
           <button
@@ -77,11 +77,11 @@ function Navigation() {
             aria-controls="notification-panel"
             onClick={() => setIsNotificationsOpen((open) => !open)}
           >
-            <Icon name="bell" aria-hidden="true" />
+            <Bell aria-hidden="true" focusable="false" />
             <span className="notebook-nav__tooltip" aria-hidden="true">Notifications</span>
           </button>
           <button type="button" className="notebook-nav__item" aria-label="Log out" onClick={handleLogout}>
-            <Icon name="sign out" aria-hidden="true" />
+            <LogOut aria-hidden="true" focusable="false" />
             <span className="notebook-nav__tooltip" aria-hidden="true">Log out</span>
           </button>
           {isNotificationsOpen && (

@@ -16,6 +16,7 @@
     "firebase": "^9.9.4",
     "gulp": "^4.0.2",
     "hamburger-react": "^2.5.0",
+    "lucide-react": "^1.97.0",
     "promise": "^8.3.0",
     "react": "^17.0.2",
     "react-bootstrap": "^2.5.0",

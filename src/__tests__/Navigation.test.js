@@ -47,6 +47,7 @@ describe("Navigation", () => {
 
     expect(screen.getByRole("heading", {name: "Notebook", level: 1})).toBeTruthy()
     expect(container.querySelector(".notebook-nav__brand .book.icon")).toBeNull()
+    expect(container.querySelector(".notebook-nav__toggle svg.lucide-menu[aria-hidden='true']")).toBeTruthy()
 
     fireEvent.click(screen.getByRole("button", {name: "Open navigation menu"}))
     expect(screen.getByRole("button", {name: "Images"})).toBeTruthy()
@@ -54,6 +55,8 @@ describe("Navigation", () => {
     expect(screen.getByRole("button", {name: "Notifications"})).toBeTruthy()
     expect(screen.getByRole("button", {name: "Log out"})).toBeTruthy()
     expect(screen.getByText("Images", {selector: ".notebook-nav__tooltip"})).toBeTruthy()
+    expect(container.querySelector(".notebook-nav__toggle svg.lucide-x[aria-hidden='true']")).toBeTruthy()
+    expect(container.querySelector(".notebook-nav__item svg.lucide-images[aria-hidden='true']")).toBeTruthy()
 
     const controls = container.querySelector(".notebook-nav__controls")
     expect(controls.contains(screen.getByRole("button", {name: "Close navigation menu"}))).toBe(true)
