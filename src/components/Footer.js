@@ -1,45 +1,14 @@
-import React, {useRef,useState,useEffect} from 'react';
-import 'semantic-ui-react'
-import {Link, useNavigate} from "react-router-dom"
+import React from 'react';
 
 function Footer () {
-
-    // getting the size of window
-    const windowWidth = useRef(window.innerWidth)
-    const windowHeight = useRef(window.innerHeight)
-
-    // setting the with size for the buttons 
-    // through useEffect()
-    const [width, setWidth] = useState("10%")
-    const [height, setHeight] = useState("10%")
-    const [footer_width, setFooterWidth] = useState("100%")
-    const [paddingL, setPaddingLeft] = useState("0px")
-    const [paddingR,setPaddingRight] = useState("0px")
-
-    const [buttonSize, setButtonSize] = useState("big")
-
-    useEffect(() => {
-        // console.log("in useeffect")
-        // console.log("windowHeight: ",windowHeight.current)
-        // console.log("windowWidth: ",windowWidth.current)
-        if (windowHeight.current > windowWidth.current) {
-            setFooterWidth("100%")
-            setPaddingLeft("0%")
-            setPaddingRight("0%")
-            setWidth("5%")
-            setHeight("5%")
-            setButtonSize("large")
-            let element = document.getElementById("stayConnectedId")
-            let hidden = element.getAttribute("hidden")
-            element.setAttribute("hidden","hidden")
-        } else {
-            setFooterWidth("67%");
-        }
-    })
+    const width = "0.5rem"
+    const footer_width = "100%"
+    const paddingR = "0px"
+    const buttonSize = "large"
 
     return (
         <center>
-            <div className = "ui vertical footer segment form-page" style = {{width:footer_width,paddingRight:paddingR,}}>
+            <div className = "ui vertical footer segment form-page notebook-footer" style = {{width:footer_width,paddingRight:paddingR,}}>
                 <div className = "ui container" style = {{marginLeft:"0px"}}>
                     <div id = "stayConnectedId">
                         <h1 id = "connect" className = "ui header">Stay Connected</h1>

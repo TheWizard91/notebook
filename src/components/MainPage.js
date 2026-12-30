@@ -16,16 +16,13 @@ import LoadPage from "./LoadPage"
 import Navigation from "./Navigation"
 
 // Css imports.
-import "/home/emmanuel/Desktop/ReactJSProjects/Diary/frontend/src/styles/mainPage.css"
+import "../styles/mainPage.css"
 
 
 function MainPage() {
 
     const made_up_user_id = useRef(null);
-    const windowWidth = useRef(window.innerWidth)
-    const windowHeight = useRef(window.innerHeight)
     const [active_item, setActiveItem] = React.useState();
-    const [inconsSize,setIconsSize] = useState("big")
     
     // 
     const {currentUser, updatePassword, updateEmail, logout} = useAuth();
@@ -42,17 +39,13 @@ function MainPage() {
     const handleOnClick = (e, {value}) => setActiveItem(value)
     
     useEffect(() => {
-        if (windowHeight.current > windowWidth.current) {
-            setIconsSize("larger");
-        }
-
         setFirstname("emmanuel");
         setLastname("agyapong");
         setProfileImage("None yet");
         setTemporaryCurrentUserId("000000");
         console.log("id:",t_current_user_id);
         
-    },1);
+    }, []);
 
     const setRealUserIdToUser = () => {
         db.collection("users") 

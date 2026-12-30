@@ -1,276 +1,162 @@
-import React, { useRef, useState, useEffect } from "react"
-import {useAuth,logout} from "../contexts/AuthContext"
-import realtimeDB from '../firebase/realtimeDatabase'
-import { Link, useNavigate } from "react-router-dom"
-import {Form, Button, Card, Grid, Select, Input, Icon, Header, Image, Segment} from "semantic-ui-react"
+import React, {useEffect, useState} from "react"
+import {useAuth} from "../contexts/AuthContext"
+import realtimeDB from "../firebase/realtimeDatabase"
+import {Link, useNavigate} from "react-router-dom"
+import {Button, Card, Form, Grid, Header} from "semantic-ui-react"
 import db from "../firebase/firestore"
-import ContentLoader, { Facebook } from 'react-content-loader'
-import ReactImagePickerEditor, { ImagePickerConf } from 'react-image-picker-editor';
-import 'react-image-picker-editor/dist/index.css'
-import MainPage from "./MainPage"
-// import MagicBell, { FloatingNotificationInbox } from '@magicbell/magicbell-react';
-
-// https://www.npmjs.com/package/@magicbell/magicbell-react
-// https://medium.com/@musturi.rakesh/notification-component-in-react-javascript-b9c574b2c494
-// https://hackernoon.com/how-to-add-notifications-to-your-react-navigation-bar
-// import "../styles/imagePicker.css"
-
-// https://codesandbox.io/s/image-picker-form-image-box-srt0q?file=/src/index.js:0-1411
-// https://codepen.io/mrMetalWood/pen/XjXrrV
+import "../styles/responsiveForms.css"
 function UpdateProfile() {
-  
-  // Firebase stuff. 
-  const { currentUser, updatePassword, updateEmail } = useAuth();
-  const [ error, setError ] = useState("");
-  const [ loading, setLoading ] = useState(false);
-  const navigate = useNavigate();
-
-  // New values
-  const [newFirstname, setNewFirstname] = useState();
-  const [newLastname, setNewLastname] = useState();
-  const [newEmail, setNewEmail] = useState();
-  const [newPassword, setNewPassword] = useState();
-  const [confirmNewPassword, setConfirmNewPassword] = useState();
-  const [newProfileImageURL, setNewProfileImageURI] = useState();
-
-  // Old Values
-  const [oldFirstname, setOldFirstname] = useState();
-  const [oldLastname, setOldLastname] = useState();
-  const [oldEmail, setOldEmail] = useState();
-  const [oldPassword, setOldPassWord] = useState();
-  const [oldProfileImageURL, setOldProfileImageURL] = useState();
-  const old_profile_image_uri = useRef();
-
-  // Collect user's data
-  const [ usersData, setUsersData] = useState([]);
-  const [ dataIdToBeUpdated, setDataIdToBeUpdated ] = useState("");
-
-  // Window
-  const window_width_ref = useRef(window.innerWidth);
-  const window_heigth_ref = useRef(window.innerHeight);
-
-  // Adjusting the form's size.
-  const adjust_horizontal_position = useRef("10%");
-  const adjust_vertical_postion = useRef("0%");
-  const [form_width, setFormWidth] = useState();
-  const [form_height, setFormHeight] = useState();
-
-  function handleSubmit(e) {
-    e.preventDefault()
-    if (newPassword.current.value !== confirmNewPassword.current.value) {
-      return setError("Passwords do not match")
-    }
-
-    const promises = []
-    setLoading(true)
-    setError("")
-
-    if (newEmail.current.value !== currentUser.email) {
-      promises.push(updateEmail(newEmail.current.value))
-    }
-    if (newPassword.current.value) {
-      promises.push(updatePassword(newPassword.current.value))
-    }
-
-    Promise.all(promises)
-      .then(() => {
-        navigate("/login")
-      })
-      .catch(() => {
-        setError("Failed to update account")
-      })
-      .finally(() => {
-        setLoading(false)
-      })
-    
-  }
-
-  const handleChange =(e)=>{
-    e.preventDefault()
-    let me = "me";
-    switch (e.target.name) {
-
-      case "firstname":
-        // console.log("firstname: "+e.target.value)
-        console.log("firstname: "+e.target.value)
-        break;
-
-      case "lastname":
-        // setNewLastname(e.target.value)
-        console.log("lastname: "+e.target.value)
-        break
-
-      case "email":
-        // setNewEmail(e.target.value)
-        console.log("email: "+e.target.value)
-        break
-
-      case "new_password":
-        // setNewPassword(e.target.value)
-        console.log("new_password: "+e.target.value)
-        break
-
-      case "confirm_new_password":
-        // setConfirmNewPassword(e.target.value)
-        console.log("confirm_new_password: "+e.target.value)
-        break
-
-      default:
-        break;
-    }
-  }
+  const {currentUser, updateEmail, updatePassword} = useAuth()
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+  const [email, setEmail] = useState(currentUser?.email || "")
+  const [newPassword, setNewPassword] = useState("")
+  const [confirmNewPassword, setConfirmNewPassword] = useState("")
+  const [profileImage, setProfileImage] = useState("")
+  const navigate = useNavigate()
+  const userId = currentUser?.uid
 
   useEffect(() => {
-    let width = window_width_ref.current;
-    let height = window_heigth_ref.current;
-    let width_for_form = 0;
-    let height_for_form = 0;//no-initial-user-image
-    console.log("old_image: "+old_profile_image_uri.current);
-    console.log("width: "+width+" height: "+height);
-    if (height > (width+100)) {
-      // Mobile
-      width_for_form = width * (400/width);
-      height_for_form = 800;
-      setFormWidth(width_for_form+"px");
-      setFormHeight(height_for_form+"px");
-    } else {
-      // Desktop
-      width_for_form = width * (600/width);
-      height_for_form = 800;
-      setFormWidth(width_for_form+"px");
-      setFormHeight(height_for_form+"px");
+    if (!userId) {
+      return
     }
-    realtimeDB.ref(currentUser.uid)
-    .get()
-    .then((snapshot) => {
-      if(snapshot.exists()) {
-        let old_firstname = snapshot.val().firstName
-        let old_lastname = snapshot.val().lastName
-        let old_email = snapshot.val().email
-        let old_password = snapshot.val().password
-        let old_profile_image_uri = snapshot.val().profileImage
-        setOldFirstname(old_firstname)
-        setOldLastname(old_lastname)
-        setOldEmail(old_email)
-        setOldPassWord(old_password)
-        setOldProfileImageURL(old_profile_image_uri)
-        usersData.push(old_firstname)
-        usersData.push(old_lastname)
-        usersData.push(old_email)
-        usersData.push(old_password)
-        usersData.push(old_profile_image_uri)
-      } else {
-        console.log("No data vailable")
-      }
-    }).catch((error) => {
-      console.error(error)
-    })
-  }, []);
 
-  const handleOnPreviewClick = (e) => {
+    let active = true
+    realtimeDB.ref(userId).get()
+      .then((snapshot) => {
+        if (!active || !snapshot.exists()) {
+          return
+        }
+
+        const userData = snapshot.val()
+        setFirstName(userData.firstName || userData.firstname || "")
+        setLastName(userData.lastName || userData.lastname || "")
+        setEmail(userData.email || currentUser.email || "")
+        setProfileImage(userData.profileImage || userData.profile_image || userData.profile_image_uri || "")
+      })
+      .catch(() => {
+        if (active) {
+          setError("Failed to load your profile")
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [userId, currentUser?.email])
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // console.log("clicked");
+    if (newPassword !== confirmNewPassword) {
+      setError("Passwords do not match")
+      return
+    }
+    if (!userId) {
+      setError("You must be signed in to update your profile")
+      return
+    }
+
+    setError("")
+    setLoading(true)
+    const profileData = {
+      firstName,
+      lastName,
+      firstname: firstName,
+      lastname: lastName,
+      email,
+      profileImage,
+      profile_image: profileImage,
+      profile_image_uri: profileImage,
+      temporary_user_id: userId,
+      real_user_id: userId,
+    }
+
+    try {
+      const updates = [
+        db.collection("users").doc(userId).set(profileData, {merge: true}),
+        realtimeDB.ref(userId).update(profileData),
+      ]
+      if (email !== currentUser.email) {
+        updates.push(updateEmail(email))
+      }
+      if (newPassword) {
+        updates.push(updatePassword(newPassword))
+      }
+      await Promise.all(updates)
+      navigate("/mainpage")
+    } catch {
+      setError("Failed to update your profile. Some changes may already have been saved; please check before retrying.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <Grid
-      className = "ui container center aligned"
-      textAlign = "center"
-      verticalAlign = 'middle'
-      style = {{borderColor: "red", 
-      transform: "translate("+adjust_vertical_postion.current+","+adjust_horizontal_position.current+")"}}
-    >
-      <Grid.Row >
-        <Grid.Column 
-          width = {6} 
-          style = {{minWidth:form_width, maxHeight:form_height}}>
-          <Card style = {{width:"100%"}}>
-            <Form onSubmit = {handleSubmit}>
+    <Grid textAlign="center" verticalAlign="middle" className="responsive-form-page">
+      <Grid.Row>
+        <Grid.Column width={16}>
+          <Card className="responsive-form-card">
+            <Form onSubmit={handleSubmit}>
               <Header className="text-center mb-4">Update Profile</Header>
-              {/* TODO: Add Image picker option so that the user can have a user image. */}
-              {/* <Image 
-                // className = "ui circular big centered image"
-                class = "ui avatar image"
-                src = {oldProfileImageURL}
-                onClick = {handleOnPreviewClick}
-                style = {{backgroundColor:"black", height:"100px",width:"100px"}}
-                size = "big"
-                avatar
-                centered /> */}
-              <Form.Field id = "first-name">
-                <Form.Input 
-                  name = "firstname"
-                  label = "firstname"
-                  type = "text"
-                  id = "user-first-name"
-                  icon = "user"
-                  placeholder = "Enter Firstname"
-                  onChange = {handleChange} 
-                  ref = {newFirstname} 
-                  required 
-                ></Form.Input>
-              </Form.Field>
-              <Form.Field id="last-name">
-                <Form.Input
-                  name = "lastname" 
-                  label = "Lastname"
-                  type = "text" 
-                  ref = {newLastname}
-                  icon = "user"
-                  id = "user-first-name"
-                  placeholder = "Last Name"
-                  onChange = {handleChange} 
-                  required
-                ></Form.Input>
-              </Form.Field>
-              <Form.Field id = "email">
-                <Form.Input 
-                  name = "email"
-                  label = "Email"
-                  type = "email"
-                  icon = "envelope"
-                  ref = {newEmail} 
-                  defaultValue = {currentUser.email}
-                  onChange = {handleChange} 
-                  required 
-                ></Form.Input>
-              </Form.Field>
-              <Form.Field id = "password">
-                <Form.Input
-                  name = "new_password"
-                  label = "Passord"
-                  placeholder = "Leave blank to keep the same" 
-                  type = "password"
-                  icon = "lock"
-                  ref = {newPassword}
-                  defaultValue = {currentUser.password}
-                  onChange = {handleChange} 
-                  required
-                ></Form.Input>
-              </Form.Field>
-              <Form.Field id = "password-confirm">
-                <Form.Input
-                  name = "confirm_new_Password" 
-                  label = "Password"
-                  placeholder = "Confirm the new password" 
-                  type = "password"
-                  icon = "lock"
-                  ref = {confirmNewPassword} 
-                  onChange = {handleChange} 
-                  required
-                ></Form.Input>
-              </Form.Field>
-              <Button 
-                disabled = {loading}
-                className = "w-100" 
-                type = "submit"
-                color = "blue"
-              >
+              {error && <div role="alert" className="ui negative message">{error}</div>}
+              <Form.Input
+                id="profile-firstname"
+                name="firstname"
+                label="Firstname"
+                type="text"
+                icon="user"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+              />
+              <Form.Input
+                id="profile-lastname"
+                name="lastname"
+                label="Lastname"
+                type="text"
+                icon="user"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+              />
+              <Form.Input
+                id="profile-email"
+                name="email"
+                label="Email"
+                type="email"
+                icon="envelope"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <Form.Input
+                id="profile-new-password"
+                name="new_password"
+                label="New password"
+                placeholder="Leave blank to keep the current password"
+                type="password"
+                icon="lock"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+              <Form.Input
+                id="profile-confirm-password"
+                name="confirm_new_password"
+                label="Confirm new password"
+                placeholder="Enter the new password again"
+                type="password"
+                icon="lock"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+              />
+              <Button disabled={loading} className="w-100" type="submit" color="blue">
                 Update
               </Button>
             </Form>
-            <div className = "w-100 text-center mt-2">
-              <Link to = "/mainpage">Cancel</Link>
+            <div className="w-100 text-center mt-2">
+              <Link to="/mainpage">Cancel</Link>
             </div>
           </Card>
         </Grid.Column>

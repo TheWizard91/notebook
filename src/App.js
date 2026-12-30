@@ -1,36 +1,48 @@
-import React, { useRef } from 'react';
-// import logo from './logo.svg';
-// import ReactDOM from 'react-dom'
-import { Segment, Container } from 'semantic-ui-react';
-import { isMobile } from 'react-device-detect'
-import DesktopVersion from "./components/DesktopVersion"
-import MobileVersion from "./components/MobileVersion" 
+import React from "react"
+import {BrowserRouter as Router, Route, Routes} from "react-router-dom"
+import {Container, Segment} from "semantic-ui-react"
+import "semantic-ui-css/semantic.min.css"
+import {AuthProvider} from "./contexts/AuthContext"
+import Dashboard from "./components/Dashboard"
+import ForgotPassword from "./components/ForgotPassword"
+import ImageUploader from "./components/ImageUploader"
+import Images from "./components/Images"
+import LogIn from "./components/LogIn"
+import MainPage from "./components/MainPage"
+import New from "./components/New"
+import Note from "./components/Note"
+import NotificationsPage from "./components/NotificationsPage"
+import PrivateRoute from "./components/PrivateRoute"
+import SignUp from "./components/SignUp"
+import UpdateProfile from "./components/UpdateProfile"
 
-function App () {
-  // https://www.color-hex.com/color-palette/36287
-
-  /**TODO: Fix sizes for mobile (i.e. Iphone Pro 12 and responsive are different!) */
-  // const width_of_page = useRef(window.innerWidth);
-  // const height_of_page = useRef(window.innerHeight);
-
-  // If it is a mobile screen (width < height), then there is need to have a Grid and a column.  
-  if (isMobile) { // (width_of_page.current + 400) < height_of_page.current
-    return (
-      <Segment style = {{ height:"100%" }}>
-        <Container>
-          <MobileVersion />
-        </Container>
-      </Segment>
-    )
-  } else {
-    return (
-      <Segment style = {{ height:"100%" }}>
-        <Container>
-          <DesktopVersion />
-        </Container>
-      </Segment>
-    )
-  }
+function App() {
+  return (
+    <Router basename={process.env.PUBLIC_URL}>
+      <AuthProvider>
+        <Segment className="notebook-app-shell">
+          <Container className="notebook-app-container">
+            <Routes>
+              <Route path="/login" element={<LogIn />} />
+              <Route element={<PrivateRoute />}>
+                <Route path="/" element={<MainPage />} />
+                <Route path="/mainpage" element={<MainPage />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/update-profile" element={<UpdateProfile />} />
+              </Route>
+              <Route path="/signup" element={<SignUp />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/note" element={<Note />} />
+              <Route path="/new" element={<New />} />
+              <Route path="/notifications-page" element={<NotificationsPage />} />
+              <Route path="/images" element={<Images />} />
+              <Route path="/image-uploader" element={<ImageUploader />} />
+            </Routes>
+          </Container>
+        </Segment>
+      </AuthProvider>
+    </Router>
+  )
 }
 
-export default App;
+export default App

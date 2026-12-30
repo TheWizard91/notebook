@@ -290,3 +290,77 @@ display: none;
     letter-spacing: 0.05em;
     line-height: 2em;
 }
+
+.notebook-nav {
+    align-items: center;
+    background: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    width: 100%;
+}
+
+.notebook-nav__brand {
+    align-items: center;
+    display: inline-flex;
+    font-weight: 700;
+    gap: 0.5rem;
+}
+
+.notebook-nav__toggle,
+.notebook-nav__item {
+    align-items: center;
+    background: transparent;
+    border: 1px solid #bdb5d5;
+    border-radius: 0.4rem;
+    color: #2e2e2e;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    gap: 0.5rem;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.notebook-nav__toggle:focus-visible,
+.notebook-nav__item:focus-visible {
+    outline: 3px solid #1e90ff;
+    outline-offset: 2px;
+}
+
+.notebook-nav__menu {
+    align-items: center;
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.notebook-nav__menu[hidden] {
+    display: none;
+}
+
+.notebook-nav__notifications {
+    flex-basis: 100%;
+}
+
+.notebook-nav__error {
+    color: #a00000;
+    flex-basis: 100%;
+    margin: 0;
+}
+
+@media (min-width: 48rem) {
+    .notebook-nav__menu {
+        flex: 1 1 auto;
+        justify-content: flex-end;
+    }
+
+    .notebook-nav__notifications {
+        flex: 0 1 100%;
+        text-align: right;
+    }
+}

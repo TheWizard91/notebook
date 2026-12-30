@@ -1,1 +1,15 @@
-The app integrates Google Cloud Platform's Firebase infrastructure (Authentication, Firestore Database, Realtime Db, and Storage). So the user can create, update an account and make some posts, and it is all stored in the database to which you can see the video [here](https://www.youtube.com/watch?v=24bwLfLgBzw&list=PL1UyyoKw5xOt34Ubh2azG3XdSBK7dRuhj). So I used HTML, CSS, and ReactJS for the front-end. In addition, SemanticUI and Bootstraps enrich the user experience through sharp UI design, animations, etc.
+The app integrates Google Cloud Platform's Firebase infrastructure (Authentication, Firestore Database, Realtime Database, and Storage). Users can create and update an account and make posts, with data stored in Firebase. See the app video [here](https://www.youtube.com/watch?v=24bwLfLgBzw&list=PL1UyyoKw5xOt34Ubh2azG3XdSBK7dRuhj).
+
+## Development
+
+Install dependencies with `npm install`, then start the development server with:
+
+```sh
+npm run dev
+```
+
+The app expects Firebase configuration in the following environment variables: `REACT_APP_FIREBASE_API_KEY`, `REACT_APP_FIREBASE_AUTH_DOMAIN`, `REACT_APP_FIREBASE_PROJECT_ID`, `REACT_APP_FIREBASE_STORAGE_BUCKET`, `REACT_APP_FIREBASE_MESSAGING_SENDER_ID`, `REACT_APP_FIREBASE_APP_ID`, and `REACT_APP_FIREBASE_MEASUMENT_ID`. Set these in a local `.env` file at the project root before running the app; do not commit real credentials.
+
+## Security follow-up
+
+Passwords are handled by Firebase Authentication only; profile records must not contain them. Before using real accounts, review existing Firestore and Realtime Database records and application/deployment logs for previously exposed passwords, remove exposed copies where appropriate, and require affected users to reset their passwords. Review Firebase security rules separately before deploying; this client-side change does not replace server-side access controls.

@@ -1,4 +1,4 @@
-import React,{useState,useEffect,useRef} from "react"
+import React from "react"
 
 import "../styles/imageUploader.css"
 
@@ -6,11 +6,11 @@ const ImageUploader =({
   onChange,
   src
 })=>
-  <label htmlFor="photo-upload" className="custom-file-upload fas">
-    <div className="img-wrap img-upload" >
-      <img for="photo-upload" src={src}/>
+  <label htmlFor="photo-upload" className="image-uploader__upload fas">
+    <div className="image-uploader__image-wrap image-uploader__image-wrap--upload">
+      <img src={src} alt="Profile preview" />
     </div>
-    <input id="photo-upload" type="file" onChange={onChange}/> 
+    <input id="photo-upload" type="file" accept="image/*" onChange={onChange} />
   </label>
 
 
@@ -18,7 +18,7 @@ const Name =({
   onChange,
   value
 })=>
-  <div className="field">
+  <div className="image-uploader__field">
     <label htmlFor="name">
       name:
     </label>
@@ -26,7 +26,7 @@ const Name =({
       id="name" 
       type="text" 
       onChange={onChange} 
-      maxlength="25" 
+      maxLength="25"
       value={value} 
       placeholder="Alexa" 
       required/>
@@ -37,7 +37,7 @@ const Status =({
   onChange,
   value
 })=>
-  <div className="field">
+  <div className="image-uploader__field">
     <label htmlFor="status">
       status:
     </label>
@@ -58,17 +58,17 @@ const Profile =({
   name,
   status,
 })=>
-  <div className="cards">
-    <form class="my_form" onSubmit={onSubmit}>
+  <div className="image-uploader__card">
+    <form className="image-uploader__form" onSubmit={onSubmit}>
       <h1>Profile Card</h1>
-      <label className="custom-file-upload fas">
-        <div className="img-wrap" >
-          <img for="photo-upload" src={src}/>
+      <label className="image-uploader__upload fas">
+        <div className="image-uploader__image-wrap">
+          <img src={src} alt="Profile" />
         </div>
       </label>
-      <div className="name">{name}</div>
-      <div className="status">{status}</div>
-      <button class="my_button" type="submit" className="edit">Edit Profile </button>
+      <div className="image-uploader__name">{name}</div>
+      <div className="image-uploader__status">{status}</div>
+      <button className="image-uploader__button image-uploader__button--edit" type="submit">Edit Profile</button>
     </form>
   </div>
      
@@ -77,11 +77,11 @@ const Edit =({
   onSubmit,
   children,
 })=>
-  <div className="cards">
-    <form class="my_form" onSubmit={onSubmit}>
+  <div className="image-uploader__card">
+    <form className="image-uploader__form" onSubmit={onSubmit}>
       <h1>Profile Card</h1>
         {children}
-      <button class="my_button" type="submit" className="save">Save </button>
+      <button className="image-uploader__button image-uploader__button--save" type="submit">Save</button>
     </form>
   </div>
 
@@ -98,6 +98,9 @@ class CardProfile extends React.Component {
     e.preventDefault();
     const reader = new FileReader();
     const file = e.target.files[0];
+    if (!file) {
+      return
+    }
     reader.onloadend = () => {
       this.setState({
         file: file,
@@ -134,7 +137,7 @@ class CardProfile extends React.Component {
            status, 
            active} = this.state;
     return (
-      <div>
+      <div className="image-uploader">
         <h1>Image Uploader</h1>
         {(active === 'edit')?(
           <Edit onSubmit={this.handleSubmit}>

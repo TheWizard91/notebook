@@ -21,7 +21,7 @@ import LoadPosts from "./LoadPosts"
 //import uuid v4
 import {v4 as uuid} from 'uuid';
 
-function Note({u_firstname, u_lastname, u_profile_image, u_id, pass_height}) {
+function LegacyNote({u_firstname, u_lastname, u_profile_image, u_id, pass_height}) {
 
   /**TODO: Need to add the username for post and user id as well as the made up id. */
   const [error, setError] = useState("");
@@ -110,6 +110,33 @@ function Note({u_firstname, u_lastname, u_profile_image, u_id, pass_height}) {
   const [note,setNoteObject] = useState();
   const [desktop_button, setDesktopButtonObject] = useState();
   const [load_posts, setLoadPostsObject] = useState();
+
+  useEffect(() => {
+    let active = true
+    db.collection("posts")
+      .get()
+      .then((querySnapshot) => {
+        const posts = []
+        querySnapshot.forEach((doc) => {
+          const post = doc.data()
+          if (post.post != null && post.time != null) {
+            posts.push({...post, post_id: post.post_id || doc.id})
+          }
+        })
+        if (active) {
+          setPostsFromFirebase({postsFromFirebase: posts})
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setError("Failed to load posts. Please refresh to try again.")
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleItemInTextMenuClicks = (e, {name, value, active}) => {
     // console.log("clicked: "+name)
@@ -253,46 +280,45 @@ function Note({u_firstname, u_lastname, u_profile_image, u_id, pass_height}) {
     // setLoadPostsObject(loadPosts());
   },[postsFromFirebase])
 
-  const sendPost = (e) => {
+  const sendPost = async (e) => {
     e.preventDefault()
-    /**Send the new post in Firebase Database. */
+    const postText = inputRef.current.value.trim()
+    if (!postText || loading) {
+      return
+    }
 
-    console.log("clicked the send button");
-    let post_text = inputRef.current.value;
-    let time = new Date().toLocaleDateString('en-us', { weekday:"short", year:"numeric", month:"short", day:"numeric"});
-    let post_id = postURI.slice(0,8);
-
-    // Set information to firebase databse
-    db.collection("posts")
-      .doc(post_id)
-      .set({
-        post: post_text,
-        time: time,
-        likes: 0,
-        favorites: 0,
-        post_id: post_id,
-        firstname: u_firstname,
-        lastname: u_lastname,
-        profile_image: u_profile_image,
-        user_id: user_id,
+    const time = new Date().toLocaleDateString("en-us", {
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     })
+    const postId = uuid().slice(0, 8)
+    const post = {
+      post: postText,
+      time,
+      likes: 0,
+      favorites: 0,
+      post_id: postId,
+      firstname: u_firstname,
+      lastname: u_lastname,
+      profile_image: u_profile_image,
+      user_id: u_id,
+    }
 
-    setPost(post_text);
-    setTimeStamp(time);
-    setPostID(post_id);
-    setFavoriteCount(0);
-    setLikesCount(0);
-    setUserFirstname(user_firstname);
-    setUserLastname(user_lastname);
-    setUserId(user_id);
-    // setProfileImage
-
-    console.log("p"+JSON.stringify(postsFromFirebase));
-
-    // Set the postwith new values -- prepare the post object before is sent to the firebase db.
-    postsFromFirebase["postsFromFirebase"].push({"time": time, "post": post_text,
-      "post_id": post_id, likes: 0, favorites: 0, "firstname": user_firstname,
-      "lastname": user_lastname, "user_id": user_id});
+    setError("")
+    setLoading(true)
+    try {
+      await db.collection("posts").doc(postId).set(post)
+      setPostsFromFirebase((current) => ({
+        postsFromFirebase: [...current.postsFromFirebase, post],
+      }))
+      inputRef.current.value = ""
+    } catch {
+      setError("Failed to save your post. Please try again.")
+    } finally {
+      setLoading(false)
+    }
   }
   
   const handleChange = (e) => {
@@ -715,6 +741,132 @@ function Note({u_firstname, u_lastname, u_profile_image, u_id, pass_height}) {
         </Grid.Column>
       </Grid.Row>
     </Grid>
+  )
+}
+
+function Note({u_firstname, u_lastname, u_profile_image, u_id}) {
+  const [postText, setPostText] = useState("")
+  const [posts, setPosts] = useState([])
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    db.collection("posts")
+      .get()
+      .then((querySnapshot) => {
+        const loadedPosts = []
+        querySnapshot.forEach((doc) => {
+          const post = doc.data()
+          if (post.post != null && post.time != null) {
+            loadedPosts.push({...post, post_id: post.post_id || doc.id})
+          }
+        })
+        if (active) {
+          setPosts(loadedPosts)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setError("Failed to load posts. Please refresh to try again.")
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const sendPost = async (event) => {
+    event.preventDefault()
+    const text = postText.trim()
+    if (!text || loading) {
+      return
+    }
+
+    const time = new Date().toLocaleDateString("en-us", {
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
+    const post = {
+      post: text,
+      time,
+      likes: 0,
+      favorites: 0,
+      post_id: uuid().slice(0, 8),
+      firstname: u_firstname,
+      lastname: u_lastname,
+      profile_image: u_profile_image,
+      user_id: u_id,
+    }
+
+    setError("")
+    setLoading(true)
+    try {
+      await db.collection("posts").doc(post.post_id).set(post)
+      setPosts((current) => [...current, post])
+      setPostText("")
+    } catch {
+      setError("Failed to save your post. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <main className="notebook-layout">
+      <section className="notebook-composer" aria-labelledby="notebook-heading">
+        <h1 id="notebook-heading">Write what comes to mind!</h1>
+        <form onSubmit={sendPost}>
+          <label className="notebook-composer__label" htmlFor="notebook-post">
+            Your note
+          </label>
+          <textarea
+            id="notebook-post"
+            name="message"
+            value={postText}
+            onChange={(event) => setPostText(event.target.value)}
+            placeholder="Type anything..."
+            rows="7"
+          />
+          <Button
+            className="notebook-composer__submit"
+            color="purple"
+            disabled={loading || !postText.trim()}
+            loading={loading}
+            type="submit"
+            aria-label="Save note"
+          >
+            <Icon name="send" aria-hidden="true" />
+            Save note
+          </Button>
+        </form>
+        {error && <div className="ui negative message" role="alert">{error}</div>}
+      </section>
+
+      <section className="notebook-feed" aria-labelledby="notebook-feed-heading">
+        <h2 id="notebook-feed-heading">Recent notes</h2>
+        {posts.length === 0 && !error && <p className="notebook-feed__empty">No notes yet. Write the first one!</p>}
+        {posts.map((post) => (
+          <div className="notebook-feed__post" key={post.post_id}>
+            <LoadPosts
+              post={post.post}
+              time={post.time}
+              post_id={post.post_id}
+              post_image={post.post_image}
+              likes={post.likes}
+              favorites={post.favorites}
+              current_user_firstname={post.firstname}
+              current_user_lastname={post.lastname}
+              current_user_profile_image={post.profile_image}
+              current_user_id={post.user_id}
+            />
+          </div>
+        ))}
+      </section>
+    </main>
   )
 }
 

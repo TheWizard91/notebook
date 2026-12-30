@@ -4,6 +4,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { Link, useNavigate } from "react-router-dom"
 import SignUp from "./SignUp"
 import LogIn from "./LogIn"
+import "../styles/responsiveForms.css"
 
 
 export default function ForgotPassword() {
@@ -33,8 +34,8 @@ export default function ForgotPassword() {
         }
 
     return (
-        <div>
-        <Card>
+        <div className="responsive-form-page forgot-password-page">
+        <Card className="responsive-form-card">
             <Card.Body>
                 <h2 className="text-center mb-4">Password Reset</h2>
                 {error && <Alert variant="danger">{error}</Alert>}

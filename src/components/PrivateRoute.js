@@ -13,7 +13,7 @@ function PrivateRoute ({component: Component, ...rest}) {
     // }}>
         
     // </Route>
-    currentUser ? <Outlet /> : <Navigate to="/login" />
+    currentUser ? <Outlet /> : <Navigate to="/login" replace />
   )
 }
 export default PrivateRoute

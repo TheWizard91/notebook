@@ -47,7 +47,6 @@ class RegisterForm extends Component {
         console.log("First Name: "+this.state.firstName)
         console.log("Last Name: "+this.state.lastName)
         console.log("Email: "+this.state.mail)
-        console.log("Password: "+this.state.password)
     }
     
 
@@ -90,8 +89,8 @@ class RegisterForm extends Component {
                     <Form.Field className="formStyles">
                         <label>Password</label>
                         <input 
-                            type="text"
-                            name="passwword"
+                            type="password"
+                            name="password"
                             placeholder="Password" 
                             value={this.state.password}
                             onChange={this.handlePassword} />

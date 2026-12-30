@@ -8,8 +8,4 @@ ReactDOM.render(
     <App />
   </React.StrictMode>,
     document.getElementById('root')
-  // <Router basename = { process.env.PUBLIC_URL } >
-  //   <App />
-  // </Router >,
-    // document.getElementById('root')
 );
