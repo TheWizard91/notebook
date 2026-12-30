@@ -1,0 +1,65 @@
+.ui.grid.responsive-form-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(100vh - 8rem);
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem) 1rem;
+  align-content: center;
+}
+
+.ui.grid.responsive-form-page > .row {
+  justify-content: center;
+  padding: 0;
+}
+
+.ui.grid.responsive-form-page > .row > .column {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 30rem;
+  padding: 0;
+}
+
+.responsive-form-page .responsive-form-card,
+.responsive-form-page .ui.card.responsive-form-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.responsive-form-page .ui.form,
+.responsive-form-page form {
+  min-width: 0;
+}
+
+.responsive-form-page input,
+.responsive-form-page button {
+  max-width: 100%;
+}
+
+.login-page > .row {
+  align-items: center;
+}
+
+.forgot-password-page {
+  display: grid;
+  justify-items: center;
+}
+
+.forgot-password-page > .card {
+  width: 100%;
+  max-width: 30rem;
+}
+
+@media (max-width: 30rem) {
+  .ui.grid.responsive-form-page {
+    min-height: calc(100vh - 5rem);
+    padding: 0.75rem;
+  }
+
+  .responsive-form-page .responsive-form-card,
+  .responsive-form-page .ui.card.responsive-form-card {
+    padding: 1rem;
+  }
+}
