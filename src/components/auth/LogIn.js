@@ -60,7 +60,7 @@ function LogIn() {
   }
 
   return (
-    <div id="loginId">
+    <div id="loginId" className="login-page-shell">
       <Grid
         className="responsive-form-page login-page"
         textAlign = "center"
@@ -102,8 +102,7 @@ function LogIn() {
                     </Form.Input>
                   </Form.Field>
                     <Button
-                      className = "w-100"
-                      color = "blue"
+                      className = "w-100 login-submit-button"
                       disabled = {loading}
                       size = "big"
                       type = "submit">Login</Button>

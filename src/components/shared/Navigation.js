@@ -1,6 +1,6 @@
 import React, {useState} from "react"
 import {useNavigate} from "react-router-dom"
-import {Bell, Images, LogOut, Menu, Settings, X} from "lucide-react"
+import {Bell, LogOut, Menu, Settings, X} from "lucide-react"
 import ShowNotificationsInMainPage from "../notifications/ShowNotificationsInMainPage"
 import "../../styles/navigation.css"
 import {useAuth} from "../../contexts/AuthContext"
@@ -51,6 +51,8 @@ function Navigation() {
           aria-label="Primary navigation"
           hidden={!isOpen}
         >
+          {/* Gallery navigation is temporarily hidden. */}
+          {/*
           <button
             type="button"
             className="notebook-nav__item"
@@ -60,6 +62,7 @@ function Navigation() {
             <Images aria-hidden="true" focusable="false" />
             <span className="notebook-nav__tooltip" aria-hidden="true">Images</span>
           </button>
+          */}
           <button
             type="button"
             className="notebook-nav__item"

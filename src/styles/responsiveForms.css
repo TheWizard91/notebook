@@ -86,6 +86,80 @@
   align-items: center;
 }
 
+.login-page-shell {
+  background: #f5f2e8;
+  color: #344b38;
+}
+
+.login-page .responsive-form-card,
+.login-page .ui.card.responsive-form-card {
+  border: 1px solid #e3e5d8;
+  border-radius: 1.25rem;
+  background: #fffdf7;
+  box-shadow: 0 1rem 2.5rem rgba(52, 75, 56, 0.1);
+}
+
+.login-page .ui.form h2 {
+  border-color: #e3e5d8;
+  color: #344b38;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+}
+
+.login-page .ui.form .field > label {
+  color: #344b38;
+  font-weight: 600;
+}
+
+.login-page .ui.form input {
+  border-color: #d8dfd2;
+  border-radius: 0.65rem;
+  background: #fffefa;
+  color: #29372d;
+}
+
+.login-page .ui.form input:focus {
+  border-color: #63846a;
+  box-shadow: 0 0 0 3px rgba(99, 132, 106, 0.18);
+}
+
+.login-page-shell a {
+  color: #476b4e;
+  font-weight: 600;
+  text-decoration-color: rgba(71, 107, 78, 0.45);
+  text-underline-offset: 0.18em;
+}
+
+.login-page-shell a:hover {
+  color: #2f5037;
+  text-decoration-color: currentColor;
+}
+
+.login-page .ui.button.login-submit-button {
+  border-radius: 0.7rem;
+  background: #55765c;
+  color: #fffdf7;
+  box-shadow: 0 0.35rem 0.8rem rgba(52, 75, 56, 0.16);
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.login-page .ui.button.login-submit-button:hover:not(:disabled) {
+  background: #42644a;
+  box-shadow: 0 0.45rem 1rem rgba(52, 75, 56, 0.2);
+  transform: translateY(-1px);
+}
+
+.login-page .ui.button.login-submit-button:focus-visible {
+  outline: 3px solid #91ad91;
+  outline-offset: 3px;
+}
+
+.login-page .ui.button.login-submit-button:disabled {
+  background: #8d9f8c;
+  color: #fffdf7;
+  opacity: 1;
+}
+
 .forgot-password-page {
   display: grid;
   justify-items: center;
@@ -105,5 +179,11 @@
   .responsive-form-page .responsive-form-card,
   .responsive-form-page .ui.card.responsive-form-card {
     padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page .ui.button.login-submit-button {
+    transition: none;
   }
 }

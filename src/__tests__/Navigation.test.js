@@ -42,7 +42,7 @@ describe("Navigation", () => {
     useAuth.mockReturnValue({logout})
   })
 
-  it("shows a text-only Notebook heading and named icon actions", () => {
+  it("shows a text-only Notebook heading and named actions without the gallery button", () => {
     const {container} = renderNavigation()
 
     expect(screen.getByRole("heading", {name: "Notebook", level: 1})).toBeTruthy()
@@ -50,17 +50,17 @@ describe("Navigation", () => {
     expect(container.querySelector(".notebook-nav__toggle svg.lucide-menu[aria-hidden='true']")).toBeTruthy()
 
     fireEvent.click(screen.getByRole("button", {name: "Open navigation menu"}))
-    expect(screen.getByRole("button", {name: "Images"})).toBeTruthy()
+    expect(screen.queryByRole("button", {name: "Images"})).toBeNull()
     expect(screen.getByRole("button", {name: "Settings"})).toBeTruthy()
     expect(screen.getByRole("button", {name: "Notifications"})).toBeTruthy()
     expect(screen.getByRole("button", {name: "Log out"})).toBeTruthy()
-    expect(screen.getByText("Images", {selector: ".notebook-nav__tooltip"})).toBeTruthy()
+    expect(screen.queryByText("Images", {selector: ".notebook-nav__tooltip"})).toBeNull()
     expect(container.querySelector(".notebook-nav__toggle svg.lucide-x[aria-hidden='true']")).toBeTruthy()
-    expect(container.querySelector(".notebook-nav__item svg.lucide-images[aria-hidden='true']")).toBeTruthy()
+    expect(container.querySelector(".notebook-nav__item svg.lucide-images[aria-hidden='true']")).toBeNull()
 
     const controls = container.querySelector(".notebook-nav__controls")
     expect(controls.contains(screen.getByRole("button", {name: "Close navigation menu"}))).toBe(true)
-    expect(controls.contains(screen.getByRole("button", {name: "Images"}))).toBe(true)
+    expect(controls.contains(screen.getByRole("button", {name: "Settings"}))).toBe(true)
 
     fireEvent.click(screen.getByRole("button", {name: "Close navigation menu"}))
     expect(screen.getByRole("button", {name: "Open navigation menu"}).getAttribute("aria-expanded")).toBe("false")
@@ -79,13 +79,10 @@ describe("Navigation", () => {
     expect(screen.getByTestId("notifications-panel")).toBeTruthy()
   })
 
-  it("navigates to images and profile settings from menu actions", () => {
+  it("navigates to profile settings from menu actions", () => {
     renderNavigation()
     fireEvent.click(screen.getByRole("button", {name: "Open navigation menu"}))
 
-    fireEvent.click(screen.getByRole("button", {name: "Images"}))
-    expect(screen.getByTestId("current-path").textContent).toBe("/images")
-    fireEvent.click(screen.getByRole("button", {name: "Open navigation menu"}))
     fireEvent.click(screen.getByRole("button", {name: "Settings"}))
     expect(screen.getByTestId("current-path").textContent).toBe("/update-profile")
   })

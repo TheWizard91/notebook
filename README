@@ -10,6 +10,10 @@ npm run dev
 
 The app expects Firebase configuration in the following environment variables: `REACT_APP_FIREBASE_API_KEY`, `REACT_APP_FIREBASE_AUTH_DOMAIN`, `REACT_APP_FIREBASE_PROJECT_ID`, `REACT_APP_FIREBASE_STORAGE_BUCKET`, `REACT_APP_FIREBASE_MESSAGING_SENDER_ID`, `REACT_APP_FIREBASE_APP_ID`, and `REACT_APP_FIREBASE_MEASUMENT_ID`. Set these in a local `.env` file at the project root before running the app; do not commit real credentials.
 
+## Page URLs
+
+The app uses hash-based routes so GitHub Pages can load and refresh nested pages. For example, the profile settings page is `https://thewizard91.github.io/notebook/#/update-profile`; locally, use `http://localhost:3000/#/update-profile`. After deploying, the custom `public/404.html` page automatically redirects old bookmarks that put a known route before the `#` (such as `/notebook/update-profile`) to the matching hash URL. Query strings and fragments are preserved; unknown paths and missing assets remain 404s. The redirect and fallback link use the `/notebook/` GitHub Pages base path from the `homepage` setting in `package.json`. Until the updated build is deployed, old direct-path bookmarks will continue to return 404.
+
 Signed-in users can choose a JPEG, PNG, WebP, or GIF profile image up to 5 MB in profile settings. The image is uploaded to Firebase Storage under the user's UID, and its download URL is saved with the existing profile image fields. Configure a Firebase Storage bucket and rules that allow authenticated users to upload only within their own `profile-images/{uid}/` path; verify the rules and bucket in Firebase before deploying. The client-side file checks are for usability, not a substitute for Storage security rules.
 
 ## Source and tests

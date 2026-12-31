@@ -1,5 +1,5 @@
 import React from "react"
-import {BrowserRouter as Router, Route, Routes} from "react-router-dom"
+import {HashRouter as Router, Route, Routes} from "react-router-dom"
 import {Container, Segment} from "semantic-ui-react"
 import "semantic-ui-css/semantic.min.css"
 import {AuthProvider} from "./contexts/AuthContext"
@@ -18,7 +18,7 @@ import UpdateProfile from "./components/profile/UpdateProfile"
 
 function App() {
   return (
-    <Router basename={process.env.PUBLIC_URL}>
+    <Router>
       <AuthProvider>
         <Segment className="notebook-app-shell">
           <Container className="notebook-app-container">

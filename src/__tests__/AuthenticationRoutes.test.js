@@ -1,7 +1,6 @@
 import React from "react"
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react"
-import DesktopVersion from "../components/DesktopVersion"
-import MobileVersion from "../components/MobileVersion"
+import App from "../App"
 
 jest.mock("../contexts/AuthContext", () => {
   const React = require("react")
@@ -51,16 +50,11 @@ jest.mock("../components/New", () => () => null)
 jest.mock("../components/shared/StartAppNav", () => () => null)
 jest.mock("../components/auth/RegisterForm", () => () => null)
 
-const layouts = [
-  ["desktop", DesktopVersion],
-  ["mobile", MobileVersion],
-]
-
 function navigateTo(path) {
-  window.history.pushState({}, "", `${process.env.PUBLIC_URL || ""}${path}`)
+  window.history.pushState({}, "", `/notebook/#${path}`)
 }
 
-describe.each(layouts)("%s authentication routes", (layoutName, Layout) => {
+describe("application authentication routes", () => {
   beforeEach(() => {
     window.__mockCurrentUser = null
   })
@@ -74,17 +68,34 @@ describe.each(layouts)("%s authentication routes", (layoutName, Layout) => {
     (path) => {
       navigateTo(path)
 
-      render(<Layout />)
+      render(<App />)
 
       expect(screen.getByRole("heading", {name: "Log In"})).toBeTruthy()
+      expect(window.location.pathname).toBe("/notebook/")
+      expect(window.location.hash).toBe("#/login")
     }
   )
+
+  it("loads a direct settings URL after a fresh app mount under the Pages path", () => {
+    window.__mockCurrentUser = {uid: "signed-in-user"}
+    navigateTo("/update-profile")
+
+    const app = render(<App />)
+    expect(screen.getByTestId("update-profile")).toBeTruthy()
+    expect(window.location.pathname).toBe("/notebook/")
+    expect(window.location.hash).toBe("#/update-profile")
+
+    app.unmount()
+    render(<App />)
+
+    expect(screen.getByTestId("update-profile")).toBeTruthy()
+  })
 
   it("renders the main page for an authenticated visitor", () => {
     window.__mockCurrentUser = {uid: "signed-in-user"}
     navigateTo("/mainpage")
 
-    render(<Layout />)
+    render(<App />)
 
     expect(screen.getByTestId("main-page")).toBeTruthy()
   })
@@ -92,7 +103,7 @@ describe.each(layouts)("%s authentication routes", (layoutName, Layout) => {
   it("logs in from the login form and navigates to the main page", async () => {
     navigateTo("/login")
 
-    render(<Layout />)
+    render(<App />)
 
     fireEvent.change(screen.getByPlaceholderText("Enter Email..."), {
       target: {value: "user@example.com"},
@@ -103,5 +114,7 @@ describe.each(layouts)("%s authentication routes", (layoutName, Layout) => {
     fireEvent.click(screen.getByRole("button", {name: "Login"}))
 
     await waitFor(() => expect(screen.getByTestId("main-page")).toBeTruthy())
+    expect(window.location.pathname).toBe("/notebook/")
+    expect(window.location.hash).toBe("#/mainpage")
   })
 })
