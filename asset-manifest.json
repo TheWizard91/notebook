@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/notebook/static/css/main.c7a74d68.css",
-    "main.js": "/notebook/static/js/main.8c559b68.js",
+    "main.css": "/notebook/static/css/main.46765436.css",
+    "main.js": "/notebook/static/js/main.2c285e31.js",
     "static/media/brand-icons.svg": "/notebook/static/media/brand-icons.6729d29753e000c17489.svg",
     "static/media/icons.svg": "/notebook/static/media/icons.62d9dae4e0040e81c980.svg",
     "static/media/outline-icons.svg": "/notebook/static/media/outline-icons.9c4845b4b41ef40a22fa.svg",
@@ -19,11 +19,11 @@
     "static/media/outline-icons.woff": "/notebook/static/media/outline-icons.ddae9b1ba9b0b42f5880.woff",
     "static/media/outline-icons.woff2": "/notebook/static/media/outline-icons.687a4990ea22bb1a49d4.woff2",
     "index.html": "/notebook/index.html",
-    "main.c7a74d68.css.map": "/notebook/static/css/main.c7a74d68.css.map",
-    "main.8c559b68.js.map": "/notebook/static/js/main.8c559b68.js.map"
+    "main.46765436.css.map": "/notebook/static/css/main.46765436.css.map",
+    "main.2c285e31.js.map": "/notebook/static/js/main.2c285e31.js.map"
   },
   "entrypoints": [
-    "static/css/main.c7a74d68.css",
-    "static/js/main.8c559b68.js"
+    "static/css/main.46765436.css",
+    "static/js/main.2c285e31.js"
   ]
 }
