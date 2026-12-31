@@ -1,4 +1,5 @@
 import React from "react"
+import {Upload} from "lucide-react"
 
 import "../../styles/imageUploader.css"
 
@@ -6,11 +7,20 @@ const ImageUploader =({
   onChange,
   src
 })=>
-  <label htmlFor="photo-upload" className="image-uploader__upload fas">
+  <label htmlFor="photo-upload" className="image-uploader__upload">
     <div className="image-uploader__image-wrap image-uploader__image-wrap--upload">
       <img src={src} alt="Profile preview" />
+      <span className="image-uploader__upload-overlay" aria-hidden="true">
+        <Upload className="image-uploader__upload-icon" size={52} strokeWidth={1.5} />
+      </span>
     </div>
-    <input id="photo-upload" type="file" accept="image/*" onChange={onChange} />
+    <input
+      id="photo-upload"
+      type="file"
+      accept="image/*"
+      aria-label="Choose profile image"
+      onChange={onChange}
+    />
   </label>
 
 
@@ -61,7 +71,7 @@ const Profile =({
   <div className="image-uploader__card">
     <form className="image-uploader__form" onSubmit={onSubmit}>
       <h1>Profile Card</h1>
-      <label className="image-uploader__upload fas">
+      <label className="image-uploader__upload">
         <div className="image-uploader__image-wrap">
           <img src={src} alt="Profile" />
         </div>

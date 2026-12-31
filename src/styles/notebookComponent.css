@@ -189,6 +189,14 @@
     height: 1.1rem;
 }
 
+.notebook-note-card__profile-image {
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .notebook-note-card__icon-button.ui.button:hover {
     background: var(--notebook-green-soft);
     color: var(--notebook-green-dark);

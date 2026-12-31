@@ -1,4 +1,5 @@
 import React from 'react';
+import {BriefcaseBusiness, Code2, Mail} from "lucide-react"
 
 function Footer () {
     return (
@@ -15,7 +16,7 @@ function Footer () {
                         aria-label="Checkout my LinkedIn."
                         data-tooltip="Checkout my LinkedIn."
                         data-position="top center">
-                        <i className="linkedin icon" aria-hidden="true"></i>
+                        <BriefcaseBusiness aria-hidden="true" />
                     </a>
                     <a
                         href="https://github.com/TheWizard91"
@@ -24,7 +25,7 @@ function Footer () {
                         aria-label="Checkout my Github repos."
                         data-tooltip="Checkout my Github repos."
                         data-position="top center">
-                        <i className="github alternate icon" aria-hidden="true"></i>
+                        <Code2 aria-hidden="true" />
                     </a>
                     <a
                         href="https://github.com/TheWizard91"
@@ -33,7 +34,7 @@ function Footer () {
                         aria-label="Send me an email."
                         data-tooltip="Send me an email."
                         data-position="top center">
-                        <i className="envelope icon" aria-hidden="true"></i>
+                        <Mail aria-hidden="true" />
                     </a>
                 </div>
             </div>

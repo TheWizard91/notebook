@@ -13,5 +13,6 @@ const firebaseConfig = {
   
 const firebaseApp = firebase.initializeApp(firebaseConfig);
 const realtimeDB = firebase.database();
+export const SERVER_TIMESTAMP = firebase.database.ServerValue.TIMESTAMP;
   
 export default realtimeDB;

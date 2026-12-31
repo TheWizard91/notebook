@@ -367,6 +367,26 @@ display: none;
     width: 1.25rem;
 }
 
+.notebook-nav__badge {
+    align-items: center;
+    background: #a44f47;
+    border: 2px solid #fffdf8;
+    border-radius: 50%;
+    color: #fffdf8;
+    display: flex;
+    font-size: 0.7rem;
+    font-weight: 700;
+    height: 1.2rem;
+    justify-content: center;
+    line-height: 1;
+    min-width: 1.2rem;
+    padding: 0 0.15rem;
+    position: absolute;
+    right: -0.3rem;
+    top: -0.3rem;
+    z-index: 1;
+}
+
 .notebook-nav__tooltip {
     background: #fffdf8;
     border: 1px solid #e2e4d9;

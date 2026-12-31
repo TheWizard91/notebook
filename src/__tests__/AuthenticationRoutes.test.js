@@ -105,6 +105,10 @@ describe("application authentication routes", () => {
 
     render(<App />)
 
+    const loginIcons = document.querySelectorAll(".login-page .auth-input-icon")
+    expect(loginIcons).toHaveLength(2)
+    expect(Array.from(loginIcons).every((icon) => icon.getAttribute("aria-hidden") === "true")).toBe(true)
+
     fireEvent.change(screen.getByPlaceholderText("Enter Email..."), {
       target: {value: "user@example.com"},
     })

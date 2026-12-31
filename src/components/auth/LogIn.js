@@ -1,6 +1,7 @@
 import React, {useRef,useState} from 'react'
 import RegisterForm from "./RegisterForm"
-import { Form, Input, TextArea, Button, Select, Card, Grid, Icon } from 'semantic-ui-react'
+import { Form, Input, TextArea, Button, Select, Card, Grid } from 'semantic-ui-react'
+import {Mail, LockKeyhole} from "lucide-react"
 import {useAuth} from "../../contexts/AuthContext"
 import SignUp from "./SignUp"
 import ForgotPassword from "./ForgotPassword"
@@ -32,7 +33,7 @@ function LogIn() {
 
   async function handleSubmit (e) {
     // Preventing the form to be submitted before the
-    // following code is successful, becuase we
+    // following code is successful, because we
     // only submit the form only after the 
     // data has been loaded to the database.
     e.preventDefault()
@@ -77,29 +78,33 @@ function LogIn() {
                   <h2 className = {headerString.current}> Log In</h2>
                   <Form.Group>
                     <Form.Field width = {16}>
-                      <Form.Input
-                        label = "Email"
-                        icon = "envelope"
-                        type = "email"
-                        placeholder = "Enter Email..."
-                        value = {emailRef}
-                        onChange = {handleChangeEmail}
-                        required
-                        >
-                      </Form.Input>
+                      <label htmlFor="login-email">Email</label>
+                      <div className="auth-input-with-icon">
+                        <Input
+                          id="login-email"
+                          type="email"
+                          placeholder="Enter Email..."
+                          value={emailRef}
+                          onChange={handleChangeEmail}
+                          required
+                        />
+                        <Mail className="auth-input-icon" size={18} aria-hidden="true" />
+                      </div>
                     </Form.Field>
                   </Form.Group>
                   <Form.Field>
-                    <Form.Input 
-                      label = "password"
-                      // iconPosition = "right"
-                      icon = "lock"
-                      type = "password"
-                      placeholder = "Ennter Password..."
-                      value = {passwordRef}
-                      onChange = {handleChangePassword}
-                      required>
-                    </Form.Input>
+                    <label htmlFor="login-password">password</label>
+                    <div className="auth-input-with-icon">
+                      <Input
+                        id="login-password"
+                        type="password"
+                        placeholder="Ennter Password..."
+                        value={passwordRef}
+                        onChange={handleChangePassword}
+                        required
+                      />
+                      <LockKeyhole className="auth-input-icon" size={18} aria-hidden="true" />
+                    </div>
                   </Form.Field>
                     <Button
                       className = "w-100 login-submit-button"

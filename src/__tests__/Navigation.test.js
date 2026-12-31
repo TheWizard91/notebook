@@ -1,8 +1,9 @@
 import React from "react"
-import {fireEvent, render, screen, waitFor} from "@testing-library/react"
+import {act, fireEvent, render, screen, waitFor} from "@testing-library/react"
 import {MemoryRouter, useLocation} from "react-router-dom"
 import Navigation from "../components/shared/Navigation"
 import {useAuth} from "../contexts/AuthContext"
+import realtimeDB from "../firebase/realtimeDatabase"
 
 jest.mock("../contexts/AuthContext", () => ({useAuth: jest.fn()}))
 jest.mock("../components/auth/LogIn", () => () => null)
@@ -17,9 +18,13 @@ jest.mock("../components/notifications/ShowNotificationsInMainPage", () => () =>
 jest.mock("../firebase/firebase", () => ({__esModule: true, default: {}}))
 jest.mock("../firebase/firestore", () => ({__esModule: true, default: {}}))
 jest.mock("../firebase/Storage", () => ({__esModule: true, default: {}}))
-jest.mock("../firebase/realtimeDatabase", () => ({__esModule: true, default: {}}))
+jest.mock("../firebase/realtimeDatabase", () => ({
+  __esModule: true,
+  default: {ref: jest.fn()},
+}))
 
 const logout = jest.fn()
+let profileValueListener
 
 function CurrentPath() {
   const {pathname} = useLocation()
@@ -38,6 +43,7 @@ function renderNavigation() {
 describe("Navigation", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    profileValueListener = null
     logout.mockResolvedValue(undefined)
     useAuth.mockReturnValue({logout})
   })
@@ -67,7 +73,7 @@ describe("Navigation", () => {
     expect(screen.queryByRole("button", {name: "Images"})).toBeNull()
   })
 
-  it("opens the accessible navigation and shows notifications on request", () => {
+  it("opens the accessible navigation and navigates to notifications", () => {
     renderNavigation()
 
     const menuButton = screen.getByRole("button", {name: "Open navigation menu"})
@@ -76,7 +82,34 @@ describe("Navigation", () => {
 
     expect(screen.getByRole("button", {name: "Close navigation menu"}).getAttribute("aria-expanded")).toBe("true")
     fireEvent.click(screen.getByRole("button", {name: "Notifications"}))
-    expect(screen.getByTestId("notifications-panel")).toBeTruthy()
+    expect(screen.getByTestId("current-path").textContent).toBe("/notifications-page")
+    expect(screen.queryByTestId("notifications-panel")).toBeNull()
+  })
+
+  it("shows one unread welcome notification and removes the badge when it is marked read", () => {
+    useAuth.mockReturnValue({logout, currentUser: {uid: "user-1"}})
+    realtimeDB.ref.mockReturnValue({
+      on: jest.fn((event, listener) => {
+        profileValueListener = listener
+      }),
+      off: jest.fn(),
+    })
+    const {unmount} = renderNavigation()
+
+    expect(realtimeDB.ref).toHaveBeenCalledWith("user-1")
+    act(() => profileValueListener({val: () => ({message: "Welcome to Notebook!", messageRead: false})}))
+    const closedMenuButton = screen.getByRole("button", {name: "Open navigation menu, 1 unread notification"})
+    expect(closedMenuButton.querySelector(".notebook-nav__badge").textContent).toBe("1")
+
+    fireEvent.click(closedMenuButton)
+    const notificationsButton = screen.getByRole("button", {name: "Notifications, 1 unread"})
+    expect(notificationsButton.querySelector(".notebook-nav__badge").textContent).toBe("1")
+
+    act(() => profileValueListener({val: () => ({message: "Welcome to Notebook!", messageRead: true})}))
+    expect(screen.getByRole("button", {name: "Notifications"})).toBeTruthy()
+    expect(screen.queryByText("1", {selector: ".notebook-nav__badge"})).toBeNull()
+
+    unmount()
   })
 
   it("navigates to profile settings from menu actions", () => {

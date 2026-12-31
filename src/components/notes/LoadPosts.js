@@ -1,20 +1,67 @@
-import React, {useState} from "react"
+import React, {useEffect, useState} from "react"
 import {Card, Button, Divider, Transition} from "semantic-ui-react"
 import {Heart, Pencil, Reply, Star, UserRound, X} from "lucide-react"
 import {useNavigate} from "react-router-dom"
 import db from "../../firebase/firestore"
+import realtimeDB from "../../firebase/realtimeDatabase"
 import {doc, updateDoc, deleteDoc} from "firebase/firestore"
 
-function LoadPosts ({post, time, post_id, likes, favorites, onDelete}) {
+function profileImageSource(value) {
+    if (typeof value !== "string") {
+        return ""
+    }
+
+    const source = value.trim()
+    return source && !/^(?:null|undefined|placeholder)$/i.test(source) ? source : ""
+}
+
+function LoadPosts ({post, time, post_id, likes, favorites, user_id, profile_image, onDelete}) {
     const [visible, setVisibility] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
     const [deleteError, setDeleteError] = useState("")
     const [postInFirestoreDatabase, setPostInFirestoreDatabase] = useState(post)
     const [likesColor, setLikesColor] = useState(likes > 0 ? "active" : "inactive")
     const [favoritesColor, setFavoritesColor] = useState(favorites > 0 ? "active" : "inactive")
+    const [authorProfileImage, setAuthorProfileImage] = useState("")
+    const [failedProfileImage, setFailedProfileImage] = useState("")
     const docRef = doc(db, "posts", post_id);
     const [editPostClicks, setEditPostClicks] = useState(1)
     const navigate = useNavigate();
+    const savedProfileImage = profileImageSource(profile_image)
+    const liveProfileImage = profileImageSource(authorProfileImage)
+    const displayedProfileImage = [liveProfileImage, savedProfileImage]
+        .find((image) => image && image !== failedProfileImage) || ""
+
+    useEffect(() => {
+        let active = true
+        setAuthorProfileImage("")
+        setFailedProfileImage("")
+        if (!user_id) {
+            return () => {
+                active = false
+            }
+        }
+
+        const profileRef = realtimeDB.ref(user_id)
+        const handleProfileUpdate = (snapshot) => {
+            if (!active) {
+                return
+            }
+            const profile = snapshot.val() || {}
+            setAuthorProfileImage(profile.profileImage || profile.profile_image || profile.profile_image_uri || "")
+        }
+
+        profileRef.on("value", handleProfileUpdate, () => {
+            if (active) {
+                setAuthorProfileImage("")
+            }
+        })
+
+        return () => {
+            active = false
+            profileRef.off("value", handleProfileUpdate)
+        }
+    }, [user_id])
 
     const handleOnClick = (_, {name}) => {
         switch (name) {
@@ -113,7 +160,17 @@ function LoadPosts ({post, time, post_id, likes, favorites, onDelete}) {
                             className="notebook-note-card__icon-button"
                             aria-label="Open image uploader"
                             onClick={handleOnClick}>
-                            <UserRound aria-hidden="true" focusable="false" />
+                            {displayedProfileImage ? (
+                                <img
+                                    className="notebook-note-card__profile-image"
+                                    src={displayedProfileImage}
+                                    alt=""
+                                    aria-hidden="true"
+                                    onError={() => setFailedProfileImage(displayedProfileImage)}
+                                />
+                            ) : (
+                                <UserRound aria-hidden="true" focusable="false" />
+                            )}
                         </Button>
                         <time className="notebook-note-card__time">{time}</time>
                     </div>

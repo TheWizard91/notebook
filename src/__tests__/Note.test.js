@@ -1,8 +1,9 @@
 import React from "react"
-import {fireEvent, render, screen, waitFor} from "@testing-library/react"
+import {act, fireEvent, render, screen, waitFor} from "@testing-library/react"
 import {MemoryRouter} from "react-router-dom"
 import Note from "../components/notes/Note"
 import db from "../firebase/firestore"
+import realtimeDB from "../firebase/realtimeDatabase"
 import {deleteDoc, doc as firestoreDoc, updateDoc} from "firebase/firestore"
 
 jest.mock("../firebase/firestore", () => ({
@@ -10,7 +11,7 @@ jest.mock("../firebase/firestore", () => ({
   default: {collection: jest.fn()},
 }))
 
-jest.mock("../firebase/realtimeDatabase", () => ({__esModule: true, default: {}}))
+jest.mock("../firebase/realtimeDatabase", () => ({__esModule: true, default: {ref: jest.fn()}}))
 jest.mock("../firebase/Storage", () => ({__esModule: true, default: {}}))
 jest.mock("../contexts/AuthContext", () => ({
   __esModule: true,
@@ -37,7 +38,7 @@ function renderNote(props = {}) {
   )
 }
 
-function makePost(id, post, likes = 0, favorites = 0) {
+function makePost(id, post, likes = 0, favorites = 0, author = {}) {
   return {
     id,
     data: () => ({
@@ -47,6 +48,7 @@ function makePost(id, post, likes = 0, favorites = 0) {
       firstname: "Ada",
       likes,
       favorites,
+      ...author,
     }),
   }
 }
@@ -67,6 +69,7 @@ const postsCollection = {
   get: jest.fn(),
   doc: jest.fn(() => ({set: mockSet})),
 }
+const profileListener = {on: jest.fn(), off: jest.fn()}
 
 describe("Note", () => {
   beforeEach(() => {
@@ -76,12 +79,19 @@ describe("Note", () => {
     updateDoc.mockResolvedValue(undefined)
     firestoreDoc.mockImplementation((database, collectionName, id) => ({collectionName, id}))
     postsCollection.doc.mockImplementation(() => ({set: mockSet}))
+    realtimeDB.ref.mockReturnValue(profileListener)
+    profileListener.on.mockImplementation(() => undefined)
     setLoadedPosts(makePost("existing-post", "Existing note"))
     db.collection.mockReturnValue(postsCollection)
   })
 
   it("loads existing notes and saves a new note to Firestore", async () => {
-    renderNote({u_firstname: "Ada", u_lastname: "Lovelace", u_id: "user-1"})
+    renderNote({
+      u_firstname: "Ada",
+      u_lastname: "Lovelace",
+      u_profile_image: "https://storage.example/ada-profile.png",
+      u_id: "user-1",
+    })
 
     expect(await screen.findByText("Existing note")).toBeTruthy()
     fireEvent.change(screen.getByLabelText("Your note"), {
@@ -98,9 +108,12 @@ describe("Note", () => {
       favorites: 0,
       firstname: "Ada",
       lastname: "Lovelace",
+      profile_image: "https://storage.example/ada-profile.png",
       user_id: "user-1",
     })
     expect(await screen.findByText("A new note")).toBeTruthy()
+    expect(screen.getByText("A new note").closest(".ui.card").querySelector("img").getAttribute("src"))
+      .toBe("https://storage.example/ada-profile.png")
     expect(screen.getByLabelText("Your note").value).toBe("")
   })
 
@@ -190,6 +203,62 @@ describe("Note", () => {
       {post: "Edited note"},
       {merge: true}
     ))
+  })
+
+  it("shows and updates the note author's current Firebase profile image", async () => {
+    let updateProfile
+    setLoadedPosts(makePost("profile-post", "Profile image note", 0, 0, {
+      user_id: "author-1",
+      profile_image: "https://storage.example/old-profile.png",
+    }))
+    profileListener.on.mockImplementation((event, callback) => {
+      updateProfile = callback
+    })
+    renderNote()
+
+    const note = await screen.findByText("Profile image note")
+    const authorButton = note.closest(".ui.card").querySelector('button[name="user"]')
+    const authorImage = authorButton.querySelector("img")
+    expect(realtimeDB.ref).toHaveBeenCalledWith("author-1")
+    expect(authorImage.getAttribute("src")).toBe("https://storage.example/old-profile.png")
+
+    act(() => updateProfile({val: () => ({profileImage: "https://storage.example/current-profile.png"})}))
+    await waitFor(() => expect(authorButton.querySelector("img").getAttribute("src")).toBe("https://storage.example/current-profile.png"))
+
+    act(() => updateProfile({val: () => ({profile_image_uri: "https://storage.example/new-profile.png"})}))
+    await waitFor(() => expect(authorButton.querySelector("img").getAttribute("src")).toBe("https://storage.example/new-profile.png"))
+  })
+
+  it("falls back to the saved post image and then the icon when an image is unavailable", async () => {
+    setLoadedPosts(makePost("profile-post", "Fallback image note", 0, 0, {
+      user_id: "author-1",
+      profile_image: "https://storage.example/saved-profile.png",
+    }))
+    profileListener.on.mockImplementation((event, callback, onError) => {
+      onError(new Error("permission denied"))
+    })
+    renderNote()
+
+    const note = await screen.findByText("Fallback image note")
+    const authorButton = note.closest(".ui.card").querySelector('button[name="user"]')
+    const authorImage = authorButton.querySelector("img")
+    expect(authorImage.getAttribute("src")).toBe("https://storage.example/saved-profile.png")
+
+    fireEvent.error(authorImage)
+
+    await waitFor(() => expect(authorButton.querySelector("img")).toBeNull())
+    expect(authorButton.querySelector("svg.lucide-user-round")).toBeTruthy()
+  })
+
+  it("cleans up the Firebase profile listener when the note card unmounts", async () => {
+    setLoadedPosts(makePost("profile-post", "Listener cleanup note", 0, 0, {user_id: "author-1"}))
+    const view = renderNote()
+
+    await screen.findByText("Listener cleanup note")
+    const listener = profileListener.on.mock.calls[0][1]
+    view.unmount()
+
+    expect(profileListener.off).toHaveBeenCalledWith("value", listener)
   })
 
   it("unlikes and unfavorites notes that were already selected", async () => {

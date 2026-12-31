@@ -1,10 +1,22 @@
 import React, {useState} from "react"
 import {useAuth} from "../../contexts/AuthContext"
 import {Link, useNavigate} from "react-router-dom"
-import {Button, Card, Form, Grid} from "semantic-ui-react"
+import {Button, Card, Form, Grid, Input} from "semantic-ui-react"
+import {LockKeyhole, Mail, UserRound} from "lucide-react"
 import db from "../../firebase/firestore"
 import realtimeDB from "../../firebase/realtimeDatabase"
+import storage from "../../firebase/Storage"
 import "../../styles/responsiveForms.css"
+
+const defaultProfileImages = [
+  "alexas_fotos-ai-generated-8961693_1920.png",
+  "aristal-ai-generated-8529788_1920.jpg",
+  "desiignhoud-ai-generated-8229330_1920.jpg",
+  "mohamed_hassan-ai-generated-7913667_1920.jpg",
+  "ray_shrewsberry-ai-generated-8760291_1920.jpg",
+  "tommyvideo-ai-generated-7734382_1920.jpg",
+  "tommyvideo-ai-generated-7747171_1920.jpg",
+]
 
 function SignUp() {
   const [firstname, setFirstname] = useState("")
@@ -39,7 +51,19 @@ function SignUp() {
       }
 
       const userId = credential.user.uid
-      const profileImage = "https://firebasestorage.googleapis.com/v0/b/thejournal-d14eb.appspot.com/o/storage_of_me%2Fprofile_images%2F1e87a7f1-aced-4dce-a853-fb163ef52b24.jpg?alt=media&token=0bdb1342-01a9-467e-964b-2007ab2dccbc"
+      const profileImageName = defaultProfileImages[
+        Math.floor(Math.random() * defaultProfileImages.length)
+      ]
+      const defaultImageUrl = `${process.env.PUBLIC_URL}/default-images/${profileImageName}`
+      const imageResponse = await fetch(defaultImageUrl)
+      if (!imageResponse.ok) {
+        throw new Error("The default profile image could not be loaded.")
+      }
+
+      const imageBlob = await imageResponse.blob()
+      const imageRef = storage.ref().child(`${userId}/profile_image/${profileImageName}`)
+      await imageRef.put(imageBlob, {contentType: imageBlob.type})
+      const profileImage = await imageRef.getDownloadURL()
       const profileData = {
         firstName: firstname,
         lastName: lastname,
@@ -62,12 +86,12 @@ function SignUp() {
 
       await Promise.all([
         db.collection("users").doc(userId).set(profileData),
-        realtimeDB.ref(userId).set(profileData),
+        realtimeDB.ref(userId).set({...profileData, messageRead: false}),
       ])
       navigate("/mainpage")
     } catch {
       setError(accountWasCreated
-        ? "Your account was created, but we couldn't save your profile. Please log in or contact support before trying to sign up again."
+        ? "Your account was created, but we couldn't finish saving your profile and image. Please log in or contact support before trying to sign up again."
         : "Failed to create an account. Please try again.")
     } finally {
       setLoading(false)
@@ -97,90 +121,110 @@ function SignUp() {
   }
 
   return (
-    <Grid textAlign="center" verticalAlign="middle" className="responsive-form-page">
-      <Grid.Row>
-        <Grid.Column width={16}>
-          <Card className="responsive-form-card">
-            <Form size="big" onSubmit={handleSubmit}>
-              <h2 className="text-center mb-4">Sign Up</h2>
-              {error && <div role="alert" className="ui negative message">{error}</div>}
-              <Form.Field id="first-name">
-                <Form.Input
-                  name="firstname"
-                  type="text"
-                  label="Firstname"
-                  placeholder="Enter Firstname..."
-                  icon="user"
-                  onChange={handleChange}
-                  value={firstname}
-                  required
-                />
-              </Form.Field>
-              <Form.Field id="last-name">
-                <Form.Input
-                  name="lastname"
-                  type="text"
-                  label="Lastname"
-                  placeholder="Enter Lastname..."
-                  icon="user"
-                  onChange={handleChange}
-                  value={lastname}
-                  required
-                />
-              </Form.Field>
-              <Form.Field id="email">
-                <Form.Input
-                  name="email"
-                  type="email"
-                  label="Email"
-                  placeholder="Enter Email..."
-                  icon="envelope"
-                  onChange={handleChange}
-                  value={email}
-                  required
-                />
-              </Form.Field>
-              <Form.Field id="password">
-                <Form.Input
-                  name="password"
-                  type="password"
-                  label="Enter Password"
-                  placeholder="Enter Password..."
-                  icon="lock"
-                  onChange={handleChange}
-                  value={password}
-                  required
-                />
-              </Form.Field>
-              <Form.Field id="password-confirm">
-                <Form.Input
-                  name="confirm_password"
-                  type="password"
-                  label="Confirm Password"
-                  placeholder="Confirm Password..."
-                  icon="lock"
-                  onChange={handleChange}
-                  value={confirmPassword}
-                  required
-                />
-              </Form.Field>
-              <Button
-                disabled={loading || accountCreated}
-                className="w-100"
-                color="blue"
-                size="big"
-                type="submit"
-              >
-                Sign Up
-              </Button>
-            </Form>
-          </Card>
-        </Grid.Column>
-      </Grid.Row>
-      <div className="w-100 text-center mt-2">
-        Already have an account? <Link to="/login">Log In</Link>
-      </div>
-    </Grid>
+    <div className="signup-page-shell">
+      <Grid
+        textAlign="center"
+        verticalAlign="middle"
+        className="responsive-form-page signup-page"
+      >
+        <Grid.Row>
+          <Grid.Column width={16}>
+            <Card className="responsive-form-card">
+              <Form size="big" onSubmit={handleSubmit}>
+                <h2 className="ui dividing header text-center mb-4">Sign Up</h2>
+                {error && <div role="alert" className="ui negative message">{error}</div>}
+                <Form.Field id="first-name">
+                  <label htmlFor="signup-firstname">Firstname</label>
+                  <div className="auth-input-with-icon">
+                    <Input
+                      id="signup-firstname"
+                      name="firstname"
+                      type="text"
+                      placeholder="Enter Firstname..."
+                      onChange={handleChange}
+                      value={firstname}
+                      required
+                    />
+                    <UserRound className="auth-input-icon" size={18} aria-hidden="true" />
+                  </div>
+                </Form.Field>
+                <Form.Field id="last-name">
+                  <label htmlFor="signup-lastname">Lastname</label>
+                  <div className="auth-input-with-icon">
+                    <Input
+                      id="signup-lastname"
+                      name="lastname"
+                      type="text"
+                      placeholder="Enter Lastname..."
+                      onChange={handleChange}
+                      value={lastname}
+                      required
+                    />
+                    <UserRound className="auth-input-icon" size={18} aria-hidden="true" />
+                  </div>
+                </Form.Field>
+                <Form.Field id="email">
+                  <label htmlFor="signup-email">Email</label>
+                  <div className="auth-input-with-icon">
+                    <Input
+                      id="signup-email"
+                      name="email"
+                      type="email"
+                      placeholder="Enter Email..."
+                      onChange={handleChange}
+                      value={email}
+                      required
+                    />
+                    <Mail className="auth-input-icon" size={18} aria-hidden="true" />
+                  </div>
+                </Form.Field>
+                <Form.Field id="password">
+                  <label htmlFor="signup-password">Enter Password</label>
+                  <div className="auth-input-with-icon">
+                    <Input
+                      id="signup-password"
+                      name="password"
+                      type="password"
+                      placeholder="Enter Password..."
+                      onChange={handleChange}
+                      value={password}
+                      required
+                    />
+                    <LockKeyhole className="auth-input-icon" size={18} aria-hidden="true" />
+                  </div>
+                </Form.Field>
+                <Form.Field id="password-confirm">
+                  <label htmlFor="signup-confirm-password">Confirm Password</label>
+                  <div className="auth-input-with-icon">
+                    <Input
+                      id="signup-confirm-password"
+                      name="confirm_password"
+                      type="password"
+                      placeholder="Confirm Password..."
+                      onChange={handleChange}
+                      value={confirmPassword}
+                      required
+                    />
+                    <LockKeyhole className="auth-input-icon" size={18} aria-hidden="true" />
+                  </div>
+                </Form.Field>
+                <Button
+                  disabled={loading || accountCreated}
+                  className="w-100 signup-submit-button"
+                  size="big"
+                  type="submit"
+                >
+                  Sign Up
+                </Button>
+              </Form>
+            </Card>
+            <div className="w-100 text-center mt-2">
+              Already have an account? <Link to="/login">Log In</Link>
+            </div>
+          </Grid.Column>
+        </Grid.Row>
+      </Grid>
+    </div>
   )
 }
 

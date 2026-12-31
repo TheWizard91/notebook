@@ -125,6 +125,8 @@ function Note({u_firstname, u_lastname, u_profile_image, u_id}) {
               post_id={post.post_id}
               likes={post.likes}
               favorites={post.favorites}
+              user_id={post.user_id || post.real_user_id || post.temporary_user_id}
+              profile_image={post.profile_image || post.profileImage || post.profile_image_uri}
               onDelete={deletePost}
             />
           </div>
